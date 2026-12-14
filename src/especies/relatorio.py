@@ -143,6 +143,29 @@ def montar(insumos: Insumos, raiz: Path) -> str:
         "parecido; single encadeia pontos próximos e costuma gerar um cluster gigante — "
         "visível na silhueta baixa.",
         "",
+        _tabela(
+            pd.DataFrame(
+                [
+                    {"metodo": "aglomerativo (Ward)", **insumos.metricas},
+                    {"metodo": "divisivo (BisectingKMeans)", **insumos.extras["divisivo"]},
+                ]
+            ),
+            casas=4,
+            colunas=["metodo", "clusters", "silhueta", "calinski_harabasz", "davies_bouldin"],
+        ),
+        "",
+        "O divisivo (BisectingKMeans) parte de um grupo e vai dividindo; o aglomerativo parte "
+        "de 600 e vai fundindo. Com o mesmo k os dois ficam na mesma ordem de grandeza — o "
+        "recorte em 10 grupos não é artefato de um método só; nesta base, ambos têm silhueta "
+        "baixa, o que é uma propriedade dos dados, não do algoritmo.",
+        "",
+        "## Exploração inicial",
+        "",
+        _figura_de(insumos, "correlacao", "Correlação de Pearson entre atributos", raiz),
+        "",
+        "Correlações altas aqui indicariam redundância entre traços (dois atributos medindo a "
+        "mesma coisa). A matriz orienta quais variáveis realmente carregam informação nova.",
+        "",
         "### Varredura de k",
         "",
         _tabela(

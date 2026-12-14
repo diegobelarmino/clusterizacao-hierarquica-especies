@@ -4,35 +4,46 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Pipeline completo de aprendizado não supervisionado sobre 600 espécies fictícias: EDA,
-pré-processamento, **clusterização hierárquica (Ward)**, dendrogramas, corte em 10 grupos,
-perfilagem dos clusters e uma leitura taxonômica dos agrupamentos.
+Pipeline completa de aprendizado não supervisionado sobre as 600 espécies fictícias do
+desafio: validação do schema, EDA, pré-processamento, **clusterização hierárquica aglomerativa
+(Ward) e divisiva (BisectingKMeans)**, dendrogramas, corte em 10 grupos, perfilagem dos
+clusters e leitura taxonômica.
 
 Desafio da formação de Machine Learning da [Rocketseat](https://app.rocketseat.com.br/projects/desenvolvimento-de-ia-clusterizacao-hierarquica).
+Comparação item a item com a resolução oficial em [`docs/comparacao-oficial.md`](docs/comparacao-oficial.md).
 
 ## O achado principal
 
-O recorte que o enunciado pede (≥ 10 grupos) **não é** o que a geometria prefere — e isso é
-esperado, não é bug:
+Ao contrário do que o enunciado sugere, a base oficial tem **pouca estrutura de agrupamento** —
+e as métricas denunciam isso:
 
-| Leitura | k | Silhueta | ARI vs. ordens reais |
-| --- | ---: | ---: | ---: |
-| Máximo geométrico (silhueta) | 4 | **0,360** | 0,177 |
-| Melhor recuperação das ordens | 11 | 0,301 | **0,650** |
-| **Entregue (mínimo do enunciado)** | **10** | **0,300** | **0,638** |
+| Leitura | k | Silhueta | Observação |
+| --- | ---: | ---: | --- |
+| Corte entregue (mínimo do enunciado) | 10 | 0,042 | aglomerativo (Ward) |
+| Mesmo k, divisivo | 10 | 0,069 | BisectingKMeans |
+| Busca livre da silhueta (até k=160) | 160 | 0,125 | cresce com k |
+| Resolução oficial (Optuna) | 197 | 0,145 | limite superior da busca |
 
-A silhueta mede separação no espaço de atributos; com 12 ordens latentes, agrupar em 4 é
-"fácil" e esconde estrutura. O ARI só pode ser calculado porque o dataset é sintético — e ele
-mostra que o recorte em 10–11 grupos é o que de fato reconstrói as ordens. O relatório completo
-traz a varredura de k de 4 a 14 com as três métricas.
+A silhueta **sobe com k** (0,049 em k=4 → 0,125 em k=160): maximizá-la sem limite produz 197
+grupos, como fez a resolução oficial — e não é possível interpretar 197 ordens. Os perfis dos
+10 clusters confirmam: todos têm ~30% de asas, ~40% noturnos e ~15% venenosos. O recorte em
+k=10 atende ao enunciado de forma explícita, e o relatório mostra a curva inteira.
+
+**Validação do método.** Sem `--dados`, a pipeline roda num substituto sintético com 12 ordens
+latentes: silhueta 0,300, ARI 0,638 contra a verdade-terreno em k=10 (0,650 em k=11). Ou seja, o
+método **recupera estrutura quando ela existe** — o resultado fraco na base oficial é dos dados,
+não da pipeline.
 
 ## Dataset
 
+CSV oficial: `data/especies_oficial.csv`, de
+[`rocketseat-education/Desenvolvimento-de-IA`](https://github.com/rocketseat-education/Desenvolvimento-de-IA/commit/61c66101ba401d631f75684c665f4f4e175f744a).
+
 | Coluna | Tipo | Descrição |
 | --- | --- | --- |
-| `species_id` | texto | identificador único (`SP001`…) |
+| `species_id` | texto | identificador único (`SP000`…) |
 | `body_mass_kg` | float | massa corporal média |
-| `num_legs` | int | membros locomotores (0, 2, 4, 6) |
+| `num_legs` | int | membros locomotores |
 | `has_wings` | bool | possui asas |
 | `tail_length_cm` | float | comprimento da cauda |
 | `eye_count` | int | quantidade de olhos |
@@ -43,45 +54,36 @@ traz a varredura de k de 4 a 14 com as três métricas.
 | `skin_type` | categórico | fur, scales, feathers, skin |
 | `social_behavior` | categórico | solitary, pair-living, group-living |
 
-> **Fonte dos dados.** O CSV oficial é distribuído no zip de *Recursos* do desafio (download
-> autenticado). Como ele não estava disponível no ambiente, a pipeline foi executada com um
-> substituto sintético de mesma estrutura, gerado por `especies.dados.gerar_dataset` com 12
-> ordens latentes. Para rodar com o arquivo oficial:
->
-> ```bash
-> python -m especies --dados data/seu_arquivo.csv
-> ```
->
-> Todo o relatório, as figuras e os CSVs são regerados; a seção de ARI simplesmente desaparece,
-> porque só existe com a verdade-terreno do sintético.
+`--dados` aceita qualquer CSV com esse schema; sem ele, a pipeline usa
+`data/especies_oficial.csv` se existir, senão gera o sintético.
 
 ## Método
 
-1. **Padronização** — as cinco numéricas entram em z-score; booleanas e categorias (one-hot)
-   entram como 0/1. Sem isso `body_mass_kg` (até milhares) dominaria a distância euclidiana de
-   `eye_count` (0 a 4).
-2. **Linkage** — Ward, complete, average e single são comparados com o mesmo k. Ward venceu em
-   silhueta (0,300 contra 0,266 / 0,231 / 0,134); a correlação cofenética de cada método fica no
-   relatório como medida de fidelidade da árvore.
-3. **Corte** — `fcluster` com critério `maxclust` em k=10.
+1. **Padronização** — cinco numéricas em z-score; booleanas e one-hot (3 categorias) como 0/1.
+   Sem isso `body_mass_kg` (5–127) domina a distância de `eye_count` (0–4).
+2. **Linkage** — Ward, complete, average e single comparados com o mesmo k; o método escolhido é
+   o de maior silhueta, e a correlação cofenética de cada um fica no relatório como fidelidade
+   da árvore.
+3. **Corte** — `fcluster` com `maxclust` em k=10.
 4. **Perfilagem** — médias, frequências e moda por cluster; z-scores para o heatmap.
-5. **Nomeação** — regras determinísticas traduzem o perfil em nomes de ordens fictícias
-   (didático, não taxonomia real).
+5. **Nomeação** — regras determinísticas traduzem o perfil em nomes de ordens fictícias.
 
-## Resultados
+## Resultados (k=10, base oficial)
 
-| Cluster | Ordem sugerida | n | Massa média (kg) | Pernas | % asas | Dieta dominante |
+| Cluster | Ordem sugerida | n | Massa média (kg) | Pernas (média) | % asas | Dieta dominante |
 | ---: | --- | ---: | ---: | ---: | ---: | --- |
-| 1 | Megaherbivora | 41 | 616,79 | 4 | 2% | herbivore |
-| 2 | Hexapoda | 104 | 0,24 | 6 | 13% | carnivore |
-| 3 | Serpentia | 58 | 2,06 | 0 | 3% | carnivore |
-| 4 | Fossoria | 45 | 0,18 | 4 | 4% | carnivore |
-| 5 | Gregaria | 58 | 0,83 | 4 | 7% | herbivore |
-| 6 | Socialis | 54 | 34,14 | 2 | 2% | omnivore |
-| 7 | Serpentia 2 | 44 | 6,79 | 0 | 5% | carnivore |
-| 8 | Volantia | 102 | 2,26 | 2 | 76% | carnivore |
-| 9 | Noctivolantia | 42 | 0,74 | 2 | 90% | omnivore |
-| 10 | Volantia 2 | 52 | 0,63 | 2 | 94% | omnivore |
+| 1 | Hexapoda | 43 | 77,63 | 5,0 | 33% | carnivore |
+| 2 | Omnivora | 89 | 45,92 | 3,5 | 26% | omnivore |
+| 3 | Hexapoda 2 | 54 | 43,07 | 6,9 | 30% | omnivore |
+| 4 | Hexapoda 3 | 94 | 38,09 | 6,0 | 20% | herbivore |
+| 5 | Omnivora 2 | 43 | 51,34 | 1,6 | 23% | omnivore |
+| 6 | Herbivora | 62 | 59,12 | 2,3 | 42% | herbivore |
+| 7 | Fossoria | 54 | 45,21 | 4,3 | 30% | herbivore |
+| 8 | Herbivora 2 | 73 | 56,05 | 3,6 | 26% | herbivore |
+| 9 | Gregaria | 39 | 30,85 | 1,3 | 31% | herbivore |
+| 10 | Carnivora | 49 | 59,80 | 3,4 | 33% | carnivore |
+
+Métricas: silhueta 0,0418 · Calinski-Harabasz 31,31 · Davies-Bouldin 2,427.
 
 ### Dendrograma com corte em 10 grupos
 
@@ -100,7 +102,17 @@ traz a varredura de k de 4 a 14 com as três métricas.
 ![Silhueta por cluster](reports/figuras/silhueta_clusters.png)
 
 Mais figuras em [`reports/figuras/`](reports/figuras): dendrograma completo, comparação entre
-linkages, varredura de k, distribuições e composição categórica.
+linkages, varredura de k (4 a 160), correlação, distribuições e composição categórica.
+
+## Comparação com a resolução oficial
+
+Resumo (detalhes em [`docs/comparacao-oficial.md`](docs/comparacao-oficial.md)):
+
+- a oficial **descarta `has_wings`** (não entra no `ColumnTransformer`);
+- maximiza silhueta com k livre até 200 e escolhe **197 grupos** — e depois corta o dendrograma
+  em `height=1`, gerando 576 grupos; o notebook termina sem conclusão;
+- a nossa entrega usa **k=10** (mínimo do enunciado), inclui `has_wings`, compara divisivo no
+  mesmo k, gera relatório, figuras, testes e CI.
 
 ## Como rodar
 
@@ -109,14 +121,14 @@ python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
 
-python -m especies                       # sintético → figures + relatório
-python -m especies --dados data/x.csv    # dataset oficial
+python -m especies                       # usa data/especies_oficial.csv
 python -m especies --k 12                # outro recorte
+python -m especies --dados data/outro.csv
 pytest && ruff check .
 ```
 
 Saídas: `reports/relatorio.md`, `reports/perfis_clusters.csv`,
-`reports/ordens_sugeridas.csv` e 9 figuras em `reports/figuras/`.
+`reports/ordens_sugeridas.csv` e 10 figuras em `reports/figuras/`.
 
 ## Estrutura
 
@@ -125,33 +137,35 @@ src/especies/
   dados.py       # schema, validação e gerador sintético (12 ordens)
   preparo.py     # padronização + one-hot estável
   hierarquica.py # linkage, cophenética, cortes por k e por distância
-  avaliacao.py   # silhueta, CH, DB, ARI/NMI, varredura de k
+  avaliacao.py   # silhueta, CH, DB, ARI/NMI, varredura de k, divisivo
   perfil.py      # perfis, z-scores e traços marcantes
   taxonomia.py   # nomeação das ordens por regras
-  graficos.py    # 9 figuras
+  graficos.py    # 10 figuras
   relatorio.py   # relatório em Markdown
   cli.py         # python -m especies
 tests/           # 65 testes, sem rede
 reports/         # relatório, CSVs e figuras (versionados)
-data/            # dataset sintético gerado
+docs/            # comparação com a resolução oficial
+data/            # dataset oficial + sintético de validação
 ```
 
 ## Checklist do desafio
 
 | Tarefa | Onde está |
 | --- | --- |
-| Carregar e explorar o dataset | `especies/preparo.py::descrever`, seção *Dataset* e validação em `dados.py` |
-| Aplicar clusterização hierárquica | `hierarquica.py` + comparação de 4 linkages |
-| Gerar e interpretar dendrogramas | `graficos.py::dendrograma` e `dendrograma_completo`, seção *Dendrogramas* |
-| Corte para ≥ 10 clusters | `cli.py` (k=10) + varredura de 4 a 14 |
+| Carregar e explorar o dataset | `dados.py` (validação) + correlação e `preparo.descrever` |
+| Aplicar clusterização hierárquica | `hierarquica.py` (4 linkages) + `avaliacao.comparar_divisivo` |
+| Gerar e interpretar dendrogramas | `dendrograma`, `dendrograma_completo` e seção *Dendrogramas* |
+| Corte para ≥ 10 clusters | `cli.py` (k=10) + varredura de 4 a 160 |
 | Identificar e descrever os grupos | `perfil.py` + `taxonomia.py`, seção *Perfis por cluster* |
-| Análise e relações evolutivas | seção *Leitura evolutiva simulada* (alturas de fusão) + *Limitações* |
+| Análise e relações evolutivas | seção *Leitura evolutiva simulada* + *Limitações* |
 
 ## Limitações
 
-- Dados sintéticos: qualquer narrativa evolutiva é didática, não biológica.
-- Agrupamento hierárquico impõe uma árvore; ele organiza por similaridade, não prova ancestralidade.
-- One-hot trata `fur` e `scales` como equidistantes, ignorando relações biológicas plausíveis.
+- A base oficial tem atributos praticamente independentes; os grupos em k=10 são um recorte
+  didático, não ordens naturais.
+- Agrupamento hierárquico impõe uma árvore; organiza por similaridade, não prova ancestralidade.
+- One-hot trata `fur` e `scales` como equidistantes.
 - O corte em k fixo ignora a altura natural das fusões — por isso a varredura e o dendrograma
   acompanham o resultado.
 

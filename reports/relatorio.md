@@ -1,6 +1,6 @@
 # Clusterização hierárquica de espécies fictícias
 
-Relatório gerado em 2026-12-14 por `python -m especies`. Fonte dos dados: **sintético (semente=42) — especies_sintetico.csv**.
+Relatório gerado em 2026-12-14 por `python -m especies`. Fonte dos dados: **arquivo especies_oficial.csv**.
 
 ## Resumo
 
@@ -8,12 +8,9 @@ Relatório gerado em 2026-12-14 por `python -m especies`. Fonte dos dados: **sin
 | --- | ---: |
 | Espécies analisadas | 600 |
 | Clusters (k) | 10 |
-| Silhueta | 0,3000 |
-| Calinski-Harabasz | 190,9 |
-| Davies-Bouldin | 1,403 |
-| ARI vs. ordem latente | 0,6384 |
-| NMI vs. ordem latente | 0,7897 |
-| ARI em k=4 vs. ordem latente | 0,1771 |
+| Silhueta | 0,0418 |
+| Calinski-Harabasz | 31,3 |
+| Davies-Bouldin | 2,427 |
 
 A silhueta mede coesão e separação geométrica (de -1 a 1); valores entre 0,25 e 0,5 são típicos em dados biológicos com sobreposição real entre grupos. Calinski-Harabasz e Davies-Bouldin são usados só para comparar recortes, não como prova de número “certo” de grupos.
 
@@ -27,30 +24,49 @@ A silhueta mede coesão e separação geométrica (de -1 a 1); valores entre 0,2
 
 | metodo | cophenetica | silhueta | calinski_harabasz | davies_bouldin |
 | --- | --- | --- | --- | --- |
-| average | 0,8961 | 0,2310 | 123,0188 | 1,0618 |
-| complete | 0,8523 | 0,2655 | 148,9901 | 1,4891 |
-| ward | 0,8112 | 0,3000 | 190,8839 | 1,4027 |
-| single | 0,8015 | 0,1342 | 68,3526 | 0,8893 |
+| single | 0,5051 | -0,0364 | 2,2416 | 0,6738 |
+| average | 0,5031 | -0,0084 | 13,4517 | 1,6346 |
+| ward | 0,3659 | 0,0418 | 31,3066 | 2,4267 |
+| complete | 0,3044 | 0,0376 | 25,7161 | 2,5599 |
 
 Ward maximiza a homogeneidade interna e tende a produzir grupos de tamanho parecido; single encadeia pontos próximos e costuma gerar um cluster gigante — visível na silhueta baixa.
 
+| metodo | clusters | silhueta | calinski_harabasz | davies_bouldin |
+| --- | --- | --- | --- | --- |
+| aglomerativo (Ward) | 10,0000 | 0,0418 | 31,3066 | 2,4267 |
+| divisivo | 10,0000 | 0,0691 | 35,6368 | 2,3069 |
+
+O divisivo (BisectingKMeans) parte de um grupo e vai dividindo; o aglomerativo parte de 600 e vai fundindo. Com o mesmo k os dois ficam na mesma ordem de grandeza — o recorte em 10 grupos não é artefato de um método só; nesta base, ambos têm silhueta baixa, o que é uma propriedade dos dados, não do algoritmo.
+
+## Exploração inicial
+
+![Correlação de Pearson entre atributos](reports/figuras/correlacao.png)
+
+*Correlação de Pearson entre atributos*
+
+Correlações altas aqui indicariam redundância entre traços (dois atributos medindo a mesma coisa). A matriz orienta quais variáveis realmente carregam informação nova.
+
 ### Varredura de k
 
-| k | silhueta | calinski_harabasz | davies_bouldin | ari | nmi |
-| --- | --- | --- | --- | --- | --- |
-| 4 | 0,3598 | 251,0101 | 0,9367 | 0,1771 | 0,5606 |
-| 5 | 0,3053 | 243,9454 | 1,2361 | 0,3219 | 0,6853 |
-| 6 | 0,3017 | 229,6773 | 1,2542 | 0,4234 | 0,7436 |
-| 7 | 0,3005 | 222,4073 | 1,1555 | 0,4512 | 0,7788 |
-| 8 | 0,3096 | 215,8451 | 1,2473 | 0,5596 | 0,8258 |
-| 9 | 0,2978 | 203,2187 | 1,4597 | 0,6211 | 0,7995 |
-| 10 | 0,3000 | 190,8839 | 1,4027 | 0,6384 | 0,7897 |
-| 11 | 0,3013 | 180,8761 | 1,3760 | 0,6501 | 0,7780 |
-| 12 | 0,2622 | 171,3108 | 1,5445 | 0,6221 | 0,7594 |
-| 13 | 0,2668 | 163,6132 | 1,4943 | 0,6332 | 0,7520 |
-| 14 | 0,2760 | 157,2849 | 1,4337 | 0,6335 | 0,7453 |
+| k | silhueta | calinski_harabasz | davies_bouldin |
+| --- | --- | --- | --- |
+| 4 | 0,0486 | 43,1941 | 2,8558 |
+| 5 | 0,0604 | 41,3878 | 2,5865 |
+| 6 | 0,0693 | 39,4829 | 2,4737 |
+| 7 | 0,0595 | 36,8613 | 2,4717 |
+| 8 | 0,0503 | 34,7173 | 2,2700 |
+| 9 | 0,0448 | 33,0598 | 2,3643 |
+| 10 | 0,0418 | 31,3066 | 2,4267 |
+| 11 | 0,0430 | 29,7949 | 2,3854 |
+| 12 | 0,0449 | 28,5660 | 2,4625 |
+| 13 | 0,0453 | 27,4760 | 2,4195 |
+| 14 | 0,0469 | 26,4952 | 2,3758 |
+| 20 | 0,0470 | 22,5126 | 2,3594 |
+| 40 | 0,0590 | 15,9898 | 2,0957 |
+| 80 | 0,0886 | 12,2447 | 1,6679 |
+| 160 | 0,1252 | 9,7417 | 1,2867 |
 
-A silhueta é máxima em **k=4**. O recorte entregue usa k=10, o mínimo pedido pelo enunciado. Contra a ordem latente (só conhecida porque o dataset é sintético), o ARI cresce até **k=11** — ou seja, há estrutura além do que o recorte pedido captura, e a silhueta sozinha subestima a granularidade real.
+A silhueta é máxima em **k=160**. O recorte entregue usa k=10, o mínimo pedido pelo enunciado.
 
 ![Silhueta e Calinski-Harabasz por k](reports/figuras/varredura_k.png)
 
@@ -72,16 +88,16 @@ A altura de cada fusão é a dissimilaridade em que dois grupos se juntam: quant
 
 | cluster | nome | regra |
 | --- | --- | --- |
-| 1 | Megaherbivora | massa corporal alta e dieta herbívora |
-| 2 | Hexapoda | seis membros |
-| 3 | Serpentia | sem membros e cobertura de escamas |
-| 4 | Fossoria | ausência de olhos |
-| 5 | Gregaria | vida em grupo |
-| 6 | Socialis | vida em grupo com dieta onívora |
-| 7 | Serpentia 2 | sem membros e cobertura de escamas |
-| 8 | Volantia | maioria com asas |
-| 9 | Noctivolantia | maioria com asas e hábito noturno |
-| 10 | Volantia 2 | maioria com asas |
+| 1 | Hexapoda | seis membros |
+| 2 | Omnivora | dieta onívora |
+| 3 | Hexapoda 2 | seis membros |
+| 4 | Hexapoda 3 | seis membros |
+| 5 | Omnivora 2 | dieta onívora |
+| 6 | Herbivora | dieta herbívora |
+| 7 | Fossoria | ausência de olhos |
+| 8 | Herbivora 2 | dieta herbívora |
+| 9 | Gregaria | vida em grupo |
+| 10 | Carnivora | dieta carnívora |
 
 Os nomes são rótulos didáticos derivados dos traços dominantes de cada cluster — não são táxons reais.
 
@@ -89,16 +105,16 @@ Os nomes são rótulos didáticos derivados dos traços dominantes de cada clust
 
 | cluster | n | body_mass_kg | num_legs | pct_has_wings | pct_nocturnal | pct_has_venom | avg_lifespan_years | diet_type | skin_type | social_behavior |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 41 | 616,79 | 4,00 | 2,44 | 12,20 | 2,44 | 43,65 | herbivore | fur | group-living |
-| 2 | 104 | 0,24 | 6,00 | 12,50 | 42,31 | 21,15 | 3,86 | carnivore | scales | solitary |
-| 3 | 58 | 2,06 | 0,03 | 3,45 | 43,10 | 37,93 | 8,59 | carnivore | scales | solitary |
-| 4 | 45 | 0,18 | 3,91 | 4,44 | 66,67 | 11,11 | 5,60 | carnivore | fur | solitary |
-| 5 | 58 | 0,83 | 3,93 | 6,90 | 25,86 | 0,00 | 4,15 | herbivore | fur | group-living |
-| 6 | 54 | 34,14 | 1,93 | 1,85 | 24,07 | 5,56 | 28,71 | omnivore | fur | group-living |
-| 7 | 44 | 6,79 | 0,00 | 4,55 | 34,09 | 9,09 | 9,96 | carnivore | scales | group-living |
-| 8 | 102 | 2,26 | 1,98 | 76,47 | 18,63 | 2,94 | 11,39 | carnivore | feathers | pair-living |
-| 9 | 42 | 0,74 | 1,95 | 90,48 | 61,90 | 0,00 | 13,17 | omnivore | fur | solitary |
-| 10 | 52 | 0,63 | 2,12 | 94,23 | 25,00 | 1,92 | 9,40 | omnivore | feathers | solitary |
+| 1 | 43 | 77,63 | 5,02 | 32,56 | 51,16 | 13,95 | 120,83 | carnivore | feathers | group-living |
+| 2 | 89 | 45,92 | 3,46 | 25,84 | 39,33 | 14,61 | 119,94 | omnivore | feathers | solitary |
+| 3 | 54 | 43,07 | 6,85 | 29,63 | 40,74 | 16,67 | 120,22 | omnivore | skin | pair-living |
+| 4 | 94 | 38,09 | 5,96 | 20,21 | 26,60 | 17,02 | 120,26 | herbivore | fur | solitary |
+| 5 | 43 | 51,34 | 1,58 | 23,26 | 58,14 | 23,26 | 120,88 | omnivore | feathers | pair-living |
+| 6 | 62 | 59,12 | 2,29 | 41,94 | 27,42 | 9,68 | 120,58 | herbivore | scales | solitary |
+| 7 | 54 | 45,21 | 4,26 | 29,63 | 35,19 | 16,67 | 120,00 | herbivore | fur | pair-living |
+| 8 | 73 | 56,05 | 3,56 | 26,03 | 39,73 | 15,07 | 118,89 | herbivore | feathers | pair-living |
+| 9 | 39 | 30,85 | 1,28 | 30,77 | 46,15 | 10,26 | 119,49 | herbivore | fur | group-living |
+| 10 | 49 | 59,80 | 3,39 | 32,65 | 32,65 | 12,24 | 119,50 | carnivore | fur | pair-living |
 
 Colunas `pct_*` são a porcentagem de espécies do cluster com o traço; as colunas categóricas mostram a categoria mais frequente.
 
@@ -118,16 +134,16 @@ O PCA é só visualização: a clusterização usa todas as dimensões, não as 
 
 | cluster | media | minimo | maximo | n |
 | --- | --- | --- | --- | --- |
-| 1 | 0,519 | 0,282 | 0,637 | 41 |
-| 4 | 0,446 | 0,189 | 0,585 | 45 |
-| 3 | 0,397 | 0,117 | 0,541 | 58 |
-| 2 | 0,387 | 0,190 | 0,488 | 104 |
-| 5 | 0,376 | -0,054 | 0,548 | 58 |
-| 6 | 0,290 | -0,081 | 0,474 | 54 |
-| 9 | 0,236 | 0,022 | 0,400 | 42 |
-| 7 | 0,204 | -0,047 | 0,318 | 44 |
-| 8 | 0,138 | -0,177 | 0,259 | 102 |
-| 10 | 0,095 | -0,343 | 0,216 | 52 |
+| 5 | 0,117 | -0,040 | 0,253 | 43 |
+| 9 | 0,114 | -0,068 | 0,242 | 39 |
+| 3 | 0,093 | -0,106 | 0,255 | 54 |
+| 1 | 0,053 | -0,121 | 0,192 | 43 |
+| 7 | 0,034 | -0,117 | 0,126 | 54 |
+| 10 | 0,033 | -0,160 | 0,193 | 49 |
+| 2 | 0,026 | -0,100 | 0,146 | 89 |
+| 8 | 0,021 | -0,136 | 0,215 | 73 |
+| 4 | 0,009 | -0,180 | 0,159 | 94 |
+| 6 | 0,001 | -0,186 | 0,136 | 62 |
 
 ![Silhueta média por cluster](reports/figuras/silhueta_clusters.png)
 
@@ -149,16 +165,16 @@ Clusters com silhueta negativa contêm espécies mais próximas de outro grupo d
 
 | ordem | altura | salto |
 | --- | --- | --- |
-| 1 | 45,216 | 0,000 |
-| 2 | 43,007 | -2,209 |
-| 3 | 33,676 | -9,331 |
-| 4 | 23,823 | -9,853 |
-| 5 | 18,472 | -5,351 |
-| 6 | 17,306 | -1,166 |
-| 7 | 15,347 | -1,959 |
-| 8 | 11,588 | -3,759 |
-| 9 | 9,940 | -1,648 |
-| 10 | 9,487 | -0,453 |
+| 1 | 27,267 | 0,000 |
+| 2 | 21,592 | -5,674 |
+| 3 | 20,715 | -0,878 |
+| 4 | 18,938 | -1,777 |
+| 5 | 17,075 | -1,862 |
+| 6 | 14,274 | -2,801 |
+| 7 | 13,338 | -0,936 |
+| 8 | 12,896 | -0,442 |
+| 9 | 11,354 | -1,542 |
+| 10 | 10,803 | -0,552 |
 
 As fusões mais altas indicam onde a árvore separa linhagens com histórias morfológicas bem distintas (por exemplo, vertebrados alados versus hexápodes). Saltos grandes de altura (`salto`) sugerem fronteiras naturais entre ordens; saltos pequenos indicam subgrupos que compartilham muitos traços.
 

@@ -7,6 +7,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Adicionado
 
+- Dataset oficial (`data/especies_oficial.csv`) da resolução da Rocketseat; `python -m especies`
+  usa-o por padrão e cai no sintético se ele não existir.
+- Comparação aglomerativo × divisivo (BisectingKMeans) no mesmo k.
+- Heatmap de correlação de Pearson entre atributos.
+- Varredura de k estendida até 160 para mostrar que a silhueta cresce com k.
+- `docs/comparacao-oficial.md` com a comparação item a item contra o notebook oficial.
 - Gerador sintético com 12 ordens latentes e ruído controlado (`especies.dados`), usado como
   substituto do dataset oficial.
 - Comparação de quatro linkages (Ward, complete, average, single) por silhueta e correlação

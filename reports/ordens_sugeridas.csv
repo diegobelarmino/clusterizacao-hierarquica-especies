@@ -1,11 +1,11 @@
 cluster,nome,regra,justificativa
-1,Megaherbivora,massa corporal alta e dieta herbívora,4 membros; 2% com asas; massa mediana de 616.79 kg; dieta herbivore (90% do grupo); pele fur (63%); group-living (56%); 12% noturno; 2% venenoso
-2,Hexapoda,seis membros,6 membros; 12% com asas; massa mediana de 0.24 kg; dieta carnivore (49% do grupo); pele scales (80%); solitary (45%); 42% noturno; 21% venenoso
-3,Serpentia,sem membros e cobertura de escamas,0 membros; 3% com asas; massa mediana de 2.06 kg; dieta carnivore (86% do grupo); pele scales (90%); solitary (81%); 43% noturno; 38% venenoso
-4,Fossoria,ausência de olhos,4 membros; 4% com asas; massa mediana de 0.18 kg; dieta carnivore (67% do grupo); pele fur (93%); solitary (78%); 67% noturno; 11% venenoso
-5,Gregaria,vida em grupo,4 membros; 7% com asas; massa mediana de 0.83 kg; dieta herbivore (83% do grupo); pele fur (90%); group-living (60%); 26% noturno; 0% venenoso
-6,Socialis,vida em grupo com dieta onívora,2 membros; 2% com asas; massa mediana de 34.14 kg; dieta omnivore (56% do grupo); pele fur (89%); group-living (70%); 24% noturno; 6% venenoso
-7,Serpentia 2,sem membros e cobertura de escamas,0 membros; 5% com asas; massa mediana de 6.79 kg; dieta carnivore (55% do grupo); pele scales (66%); group-living (41%); 34% noturno; 9% venenoso
-8,Volantia,maioria com asas,2 membros; 76% com asas; massa mediana de 2.26 kg; dieta carnivore (100% do grupo); pele feathers (64%); pair-living (41%); 19% noturno; 3% venenoso
-9,Noctivolantia,maioria com asas e hábito noturno,2 membros; 90% com asas; massa mediana de 0.74 kg; dieta omnivore (62% do grupo); pele fur (98%); solitary (76%); 62% noturno; 0% venenoso
-10,Volantia 2,maioria com asas,2 membros; 94% com asas; massa mediana de 0.63 kg; dieta omnivore (52% do grupo); pele feathers (79%); solitary (37%); 25% noturno; 2% venenoso
+1,Hexapoda,seis membros,5 membros; 33% com asas; massa mediana de 77.63 kg; dieta carnivore (47% do grupo); pele feathers (26%); group-living (63%); 51% noturno; 14% venenoso
+2,Omnivora,dieta onívora,3 membros; 26% com asas; massa mediana de 45.92 kg; dieta omnivore (38% do grupo); pele feathers (30%); solitary (40%); 39% noturno; 15% venenoso
+3,Hexapoda 2,seis membros,7 membros; 30% com asas; massa mediana de 43.07 kg; dieta omnivore (52% do grupo); pele skin (39%); pair-living (44%); 41% noturno; 17% venenoso
+4,Hexapoda 3,seis membros,6 membros; 20% com asas; massa mediana de 38.09 kg; dieta herbivore (38% do grupo); pele fur (32%); solitary (45%); 27% noturno; 17% venenoso
+5,Omnivora 2,dieta onívora,2 membros; 23% com asas; massa mediana de 51.34 kg; dieta omnivore (70% do grupo); pele feathers (40%); pair-living (77%); 58% noturno; 23% venenoso
+6,Herbivora,dieta herbívora,2 membros; 42% com asas; massa mediana de 59.12 kg; dieta herbivore (58% do grupo); pele scales (35%); solitary (44%); 27% noturno; 10% venenoso
+7,Fossoria,ausência de olhos,4 membros; 30% com asas; massa mediana de 45.21 kg; dieta herbivore (57% do grupo); pele fur (30%); pair-living (39%); 35% noturno; 17% venenoso
+8,Herbivora 2,dieta herbívora,4 membros; 26% com asas; massa mediana de 56.05 kg; dieta herbivore (40% do grupo); pele feathers (33%); pair-living (42%); 40% noturno; 15% venenoso
+9,Gregaria,vida em grupo,1 membros; 31% com asas; massa mediana de 30.85 kg; dieta herbivore (64% do grupo); pele fur (41%); group-living (46%); 46% noturno; 10% venenoso
+10,Carnivora,dieta carnívora,3 membros; 33% com asas; massa mediana de 59.80 kg; dieta carnivore (53% do grupo); pele fur (27%); pair-living (51%); 33% noturno; 12% venenoso

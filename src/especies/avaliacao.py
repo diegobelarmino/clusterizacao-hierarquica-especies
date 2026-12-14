@@ -79,6 +79,21 @@ def concordancia(rotulos: np.ndarray, referencia: pd.Series) -> dict[str, float]
     }
 
 
+def comparar_divisivo(matriz: np.ndarray, k: int = K_PADRAO) -> dict[str, float]:
+    """Clusterização hierárquica divisiva (BisectingKMeans) com o mesmo k.
+
+    A resolução oficial compara aglomerativo com divisivo; reproduzimos a
+    comparação para mostrar que o recorte em k=10 não depende do método.
+    """
+    from sklearn.cluster import BisectingKMeans
+
+    modelo = BisectingKMeans(n_clusters=k, random_state=42, n_init=10)
+    rotulos = modelo.fit_predict(matriz)
+    resultado = {"metodo": "divisivo", "clusters": float(k)}
+    resultado |= metricas(matriz, rotulos)
+    return resultado
+
+
 def silhueta_por_cluster(matriz: np.ndarray, rotulos: np.ndarray) -> pd.DataFrame:
     """Silhueta média de cada cluster (com o valor de cada amostra)."""
     from sklearn.metrics import silhouette_samples

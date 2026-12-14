@@ -15,7 +15,7 @@ import seaborn as sns  # noqa: E402
 from scipy.cluster.hierarchy import dendrogram  # noqa: E402
 from sklearn.decomposition import PCA  # noqa: E402
 
-from .dados import COLUNAS_CATEGORICAS, COLUNAS_NUMERICAS  # noqa: E402
+from .dados import COLUNAS_BOOLEANAS, COLUNAS_CATEGORICAS, COLUNAS_NUMERICAS  # noqa: E402
 from .hierarquica import altura_do_corte  # noqa: E402
 
 PALETA = "viridis"
@@ -26,6 +26,27 @@ def _salvar(fig: plt.Figure, caminho: Path) -> Path:
     fig.savefig(caminho, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return caminho
+
+
+def correlacao(df: pd.DataFrame, caminho: Path) -> Path:
+    """Matriz de correlação de Pearson entre variáveis numéricas e booleanas."""
+    colunas = [*COLUNAS_NUMERICAS, *COLUNAS_BOOLEANAS]
+    tabela = df[colunas].astype(float).corr()
+    fig, ax = plt.subplots(figsize=(9, 7))
+    sns.heatmap(
+        tabela,
+        annot=True,
+        fmt=".2f",
+        cmap="RdBu_r",
+        center=0,
+        vmin=-1,
+        vmax=1,
+        linewidths=0.4,
+        ax=ax,
+    )
+    ax.set_title("Correlação de Pearson entre atributos")
+    fig.tight_layout()
+    return _salvar(fig, caminho)
 
 
 def dendrograma(

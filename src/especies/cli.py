@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .avaliacao import (
+    comparar_divisivo,
     comparar_linkages,
     concordancia,
     metricas,
@@ -16,6 +17,7 @@ from .avaliacao import (
 from .dados import carregar, gerar_dataset, salvar
 from .graficos import (
     comparacao_linkages,
+    correlacao,
     dendrograma,
     dendrograma_completo,
     distribuicoes,
@@ -47,6 +49,10 @@ def executar(
     reports = raiz / "reports"
     pasta_figuras = reports / "figuras"
 
+    oficial = raiz / "data" / "especies_oficial.csv"
+    if dados is None and oficial.exists():
+        dados = oficial
+
     if dados is None:
         df, referencia = gerar_dataset(semente=semente)
         caminho_dados = salvar(df, raiz / "data" / "especies_sintetico.csv")
@@ -67,7 +73,12 @@ def executar(
     metodo = str(comparacao.sort_values("silhueta", ascending=False).iloc[0]["metodo"])
     arvore = calcular_linkage(matriz_attr, metodo)
 
-    varredura = varredura_k(matriz_attr, arvore, list(range(max(3, k - 6), k + 5)), referencia)
+    # Varredura curta (k-6..k+4) + pontos altos: a resolução oficial otimiza k até 200
+    # maximizando silhueta, que cresce artificialmente com k. Incluir pontos altos permite
+    # comparar as duas leituras em pé de igualdade.
+    ks_varredura = [*range(max(3, k - 6), k + 5), 20, 40, 80, 160]
+    ks_varredura = [valor for valor in dict.fromkeys(ks_varredura) if valor < len(df)]
+    varredura = varredura_k(matriz_attr, arvore, ks_varredura, referencia)
     melhor_k = int(varredura.loc[varredura["silhueta"].idxmax(), "k"])
     rotulos = cortar_em_k(arvore, k)
     resumo_metricas = metricas(matriz_attr, rotulos)
@@ -77,6 +88,7 @@ def executar(
     mapa_nomes = dict(zip(tabela_nomes["cluster"], tabela_nomes["nome"], strict=True))
     tabela_silhuetas = silhueta_por_cluster(matriz_attr, rotulos)
     fusoes = ultimas_fusoes(arvore, 10)
+    divisivo = comparar_divisivo(matriz_attr, k)
     referencia_concordancia = concordancia(rotulos, referencia) if referencia is not None else None
     concordancia_melhor_k = None
     if referencia is not None and melhor_k != k:
@@ -85,6 +97,7 @@ def executar(
     arquivos: dict[str, Path] = {}
     if figuras:
         arquivos = {
+            "correlacao": correlacao(df, pasta_figuras / "correlacao.png"),
             "dendrograma": dendrograma(arvore, pasta_figuras / "dendrograma.png", k),
             "dendrograma_completo": dendrograma_completo(
                 arvore, pasta_figuras / "dendrograma_completo.png"
@@ -127,6 +140,7 @@ def executar(
             "metodo": metodo,
             "melhor_k": melhor_k,
             "concordancia_melhor_k": concordancia_melhor_k,
+            "divisivo": divisivo,
         },
     )
 
